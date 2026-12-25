@@ -1059,7 +1059,10 @@ export const SystemDesignSimulator: React.FC = () => {
               const m = sim.nodeMetrics[node.id];
               const isSelected = node.id === selectedNodeId;
               const isClient = node.kind === "client";
-              const accent = isClient ? "#e2e8f0" : NODE_CATALOG[node.kind].color;
+              const accent =
+                node.kind === "client"
+                  ? "#e2e8f0"
+                  : NODE_CATALOG[node.kind].color;
               const border = !node.alive
                 ? "#ef4444"
                 : m?.status === "overloaded"
