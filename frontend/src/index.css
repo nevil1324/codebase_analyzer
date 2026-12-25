@@ -860,3 +860,165 @@ h3 {
     grid-template-columns: 1fr;
   }
 }
+
+/* Neural Ecosystem Evolution Simulator */
+.evo-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.evo-header h2 {
+  margin: 0.2rem 0 0.25rem;
+  font-size: 1.65rem;
+}
+
+.evo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  margin-bottom: 0;
+}
+
+.evo-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.evo-sliders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.evo-slider-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.evo-slider-label input[type="range"] {
+  accent-color: var(--accent);
+  width: 120px;
+}
+
+.evo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.evo-canvas-card {
+  padding: 14px;
+  margin-bottom: 0;
+}
+
+.evo-metrics-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.evo-chip-prey { border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+.evo-chip-pred { border-color: rgba(251, 113, 133, 0.4); color: #fda4af; }
+.evo-chip-food { border-color: rgba(52, 211, 153, 0.4); color: #6ee7b7; }
+
+.evo-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  cursor: crosshair;
+}
+
+.evo-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.evo-side-col .card {
+  margin-bottom: 0;
+}
+
+.evo-mini-legend {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.evo-dot-prey { color: #38bdf8; }
+.evo-dot-pred { color: #fb7185; }
+
+.evo-chart-svg,
+.evo-brain-svg {
+  display: block;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.evo-chart-empty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+
+.evo-species-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.pill-prey {
+  background: rgba(56, 189, 248, 0.15);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.pill-pred {
+  background: rgba(251, 113, 133, 0.15);
+  color: #fda4af;
+  border: 1px solid rgba(251, 113, 133, 0.4);
+}
+
+.evo-creature-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+
+.evo-creature-stats strong {
+  color: var(--text);
+}
+
+.evo-brain-hint {
+  margin: 0.55rem 0 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+@media (max-width: 1020px) {
+  .evo-grid {
+    grid-template-columns: 1fr;
+  }
+}

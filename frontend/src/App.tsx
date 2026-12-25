@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { DocumentAuditor } from "./components/DocumentAuditor";
+import { EvolutionSimulator } from "./components/EvolutionSimulator";
 
 interface Citation {
   ref: string;
@@ -314,7 +315,7 @@ function BlastRadiusGraph({
 }
 
 export default function App() {
-  const [activeProject, setActiveProject] = useState<"codebase" | "auditor">("codebase");
+  const [activeProject, setActiveProject] = useState<"codebase" | "auditor" | "evolution">("codebase");
 
   const [repoUrl, setRepoUrl] = useState("https://github.com/nevil1324/version_control_system");
   const [repoId, setRepoId] = useState("");
@@ -423,7 +424,24 @@ export default function App() {
         >
           Document Auditor (NLI)
         </button>
+        <button
+          type="button"
+          className={`project-tab ${activeProject === "evolution" ? "project-tab-active" : ""}`}
+          onClick={() => setActiveProject("evolution")}
+        >
+          Neural Ecosystem Sim
+        </button>
       </nav>
+
+      {activeProject === "auditor" ? (
+        <DocumentAuditor apiBaseUrl={API_BASE} />
+      ) : activeProject === "evolution" ? (
+        <EvolutionSimulator />
+      ) : (
+        <>
+          {/* Existing Codebase Impact Analyzer JSX */}
+        </>
+      )}
 
       {activeProject === "auditor" ? (
         <DocumentAuditor apiBaseUrl={API_BASE} />
