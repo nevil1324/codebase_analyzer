@@ -1022,3 +1022,234 @@ h3 {
     grid-template-columns: 1fr;
   }
 }
+
+/* System Design Traffic Simulator */
+.sys-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.sys-header h2 {
+  margin: 0.2rem 0 0.25rem;
+  font-size: 1.65rem;
+}
+
+.sys-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  margin-bottom: 0;
+}
+
+.sys-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sys-group-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sys-sliders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  align-items: center;
+}
+
+.sys-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.sys-slider strong {
+  color: var(--text);
+}
+
+.sys-slider input[type="range"] {
+  accent-color: var(--accent);
+  width: 150px;
+}
+
+.sys-spike-btn {
+  background: rgba(244, 63, 94, 0.16);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.5);
+  border-radius: 10px;
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.sys-spike-btn.active {
+  background: #e11d48;
+  color: #ffffff;
+}
+
+.sys-palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sys-add-chip {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sys-add-chip:hover {
+  background: var(--surface-2);
+}
+
+.sys-connect-banner {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.82rem;
+  color: #7dd3fc;
+}
+
+.sys-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.sys-kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sys-kpi-label {
+  font-size: 0.74rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sys-kpi-val {
+  font-size: 1.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.text-green { color: #34d399; }
+.text-amber { color: #fbbf24; }
+.text-red { color: #fb7185; }
+
+.sys-alert {
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.sys-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.sys-canvas-card,
+.sys-inspector {
+  margin-bottom: 0;
+}
+
+.sys-canvas-card {
+  padding: 12px;
+}
+
+.sys-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  user-select: none;
+}
+
+.sys-canvas-hint {
+  margin-top: 0.55rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.sys-inspector-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.sys-inspector-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1rem;
+}
+
+.sys-status-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+}
+
+.status-healthy { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+.status-degraded { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+.status-overloaded,
+.status-down { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+
+.sys-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.65rem;
+  font-size: 0.82rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+
+.sys-inspector-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (max-width: 960px) {
+  .sys-kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sys-workspace {
+    grid-template-columns: 1fr;
+  }
+}
