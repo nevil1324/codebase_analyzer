@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { DocumentAuditor } from "./components/DocumentAuditor";
 
 interface Citation {
   ref: string;
@@ -313,6 +314,8 @@ function BlastRadiusGraph({
 }
 
 export default function App() {
+  const [activeProject, setActiveProject] = useState<"codebase" | "auditor">("codebase");
+
   const [repoUrl, setRepoUrl] = useState("https://github.com/nevil1324/version_control_system");
   const [repoId, setRepoId] = useState("");
   const [stats, setStats] = useState<IngestStats | null>(null);
@@ -405,285 +408,308 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <header className="top-header">
-        <div>
-          <span className="eyebrow">AST · DEPENDENCY GRAPH · HYBRID RRF · CROSS-ENCODER</span>
-          <h1>Codebase Architecture &amp; Impact Analyzer</h1>
-          <p className="subtitle">
-            Supports C, C++, Python, Go, Java, React, JavaScript &amp; TypeScript
-          </p>
-        </div>
-      </header>
+      <nav className="project-switcher" aria-label="Project Switcher">
+        <button
+          type="button"
+          className={`project-tab ${activeProject === "codebase" ? "project-tab-active" : ""}`}
+          onClick={() => setActiveProject("codebase")}
+        >
+          Codebase Impact Analyzer
+        </button>
+        <button
+          type="button"
+          className={`project-tab ${activeProject === "auditor" ? "project-tab-active" : ""}`}
+          onClick={() => setActiveProject("auditor")}
+        >
+          Document Auditor (NLI)
+        </button>
+      </nav>
 
-      {/* Ingestion Bar */}
-      <section className="card">
-        <form onSubmit={handleIngest} className="ingest-row">
-          <input
-            type="text"
-            className="input"
-            value={repoUrl}
-            onChange={(e) => setRepoUrl(e.target.value)}
-            placeholder="https://github.com/owner/repo"
-            required
-          />
-          <input
-            type="text"
-            className="input repo-id-input"
-            value={repoId}
-            onChange={(e) => setRepoId(e.target.value)}
-            placeholder="Custom repo_id (optional)"
-          />
-          <button type="submit" className="btn-primary" disabled={ingesting}>
-            {ingesting ? "Indexing..." : "Ingest Repo"}
-          </button>
-        </form>
-
-        {stats && (
-          <div className="stats-bar">
-            <div className="stats-metrics">
-              <span className="stat-chip">
-                Repo: <strong>{stats.repo_id}</strong>
-              </span>
-              <span className="stat-chip">
-                Files: <strong>{stats.files_scanned}</strong>
-              </span>
-              <span className="stat-chip">
-                Symbols: <strong>{stats.symbols_extracted}</strong>
-              </span>
-              <span className="stat-chip">
-                Call Edges: <strong>{stats.graph_edges}</strong>
-              </span>
-              <span className="stat-chip">
-                Vectors: <strong>{stats.vectors_upserted}</strong>
-              </span>
+      {activeProject === "auditor" ? (
+        <DocumentAuditor apiBaseUrl={API_BASE} />
+      ) : (
+        <>
+          <header className="top-header">
+            <div>
+              <span className="eyebrow">AST · DEPENDENCY GRAPH · HYBRID RRF · CROSS-ENCODER</span>
+              <h1>Codebase Architecture &amp; Impact Analyzer</h1>
+              <p className="subtitle">
+                Supports C, C++, Python, Go, Java, React, JavaScript &amp; TypeScript
+              </p>
             </div>
-            <div className="lang-tags">
-              {Object.entries(stats.symbols_by_language).map(([lang, count]) => (
-                <span key={lang} className="lang-badge">
-                  {lang} · {count}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
+          </header>
 
-      {/* Query / Diff Controls */}
-      <section className="card">
-        <div className="mode-tabs">
-          <button
-            type="button"
-            className={`tab-btn ${mode === "query" ? "active" : ""}`}
-            onClick={() => setMode("query")}
-          >
-            Architecture &amp; Impact Q&amp;A
-          </button>
-          <button
-            type="button"
-            className={`tab-btn ${mode === "diff" ? "active" : ""}`}
-            onClick={() => setMode("diff")}
-          >
-            PR Diff Blast Radius
-          </button>
-        </div>
-
-        <form onSubmit={handleAnalyze} className="query-form">
-          {mode === "query" ? (
-            <>
-              <textarea
-                rows={2}
-                className="textarea"
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                placeholder="Ask about a symbol, flow, or blast radius..."
+          {/* Ingestion Bar */}
+          <section className="card">
+            <form onSubmit={handleIngest} className="ingest-row">
+              <input
+                type="text"
+                className="input"
+                value={repoUrl}
+                onChange={(e) => setRepoUrl(e.target.value)}
+                placeholder="https://github.com/owner/repo"
                 required
               />
-              <div className="controls-row">
-                <label className="control-item">
-                  <span>Language</span>
-                  <select
-                    className="select"
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
-                  >
-                    {LANGUAGES.map((l) => (
-                      <option key={l || "all"} value={l}>
-                        {l || "All Languages"}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="control-item">
-                  <span>Max Hops</span>
-                  <input
-                    type="number"
-                    className="num-input"
-                    min={1}
-                    max={5}
-                    value={maxHops}
-                    onChange={(e) => setMaxHops(Number(e.target.value) || 2)}
-                  />
-                </label>
-
-                <label className="checkbox-label">
-                  <input
-                    type="checkbox"
-                    checked={reactOnly}
-                    onChange={(e) => setReactOnly(e.target.checked)}
-                  />
-                  <span>React components only</span>
-                </label>
-
-                <button type="submit" className="btn-primary ml-auto" disabled={loading}>
-                  {loading ? "Analyzing..." : "Run Impact Query"}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <textarea
-                rows={7}
-                className="textarea code-area"
-                value={diffText}
-                onChange={(e) => setDiffText(e.target.value)}
-                placeholder="Paste unified git diff (diff --git ... @@ ... + / -)..."
-                required
+              <input
+                type="text"
+                className="input repo-id-input"
+                value={repoId}
+                onChange={(e) => setRepoId(e.target.value)}
+                placeholder="Custom repo_id (optional)"
               />
-              <div className="controls-row">
-                <label className="control-item">
-                  <span>Max Hops</span>
-                  <input
-                    type="number"
-                    className="num-input"
-                    min={1}
-                    max={5}
-                    value={maxHops}
-                    onChange={(e) => setMaxHops(Number(e.target.value) || 3)}
-                  />
-                </label>
-                <button type="submit" className="btn-primary ml-auto" disabled={loading}>
-                  {loading ? "Analyzing Diff..." : "Analyze Diff Impact"}
-                </button>
-              </div>
-            </>
-          )}
-        </form>
-      </section>
+              <button type="submit" className="btn-primary" disabled={ingesting}>
+                {ingesting ? "Indexing..." : "Ingest Repo"}
+              </button>
+            </form>
 
-      {error && <div className="error-banner">{error}</div>}
-
-      {/* Main Workspace */}
-      {result && (
-        <div className="results-grid">
-          <div className="card">
-            <div className="card-header">
-              <h2>Architectural Analysis</h2>
-              <span className="pill-neutral">{result.citations.length} citations</span>
-            </div>
-
-            <div className="markdown-body">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{result.answer}</ReactMarkdown>
-            </div>
-
-            {result.citations.length > 0 && (
-              <div className="citations-box">
-                <h3>Cited Symbols</h3>
-                <div className="citation-list">
-                  {result.citations.map((c) => (
-                    <div key={`${c.ref}-${c.symbol_id}`} className="citation-item">
-                      <span className="ref-tag">[{c.ref}]</span>
-                      <div>
-                        <div className="citation-title">
-                          <code>{c.name}</code> <span className="muted">({c.language})</span>
-                        </div>
-                        <div className="citation-path">
-                          {c.file_path}:{c.start_line}-{c.end_line}
-                        </div>
-                      </div>
-                    </div>
+            {stats && (
+              <div className="stats-bar">
+                <div className="stats-metrics">
+                  <span className="stat-chip">
+                    Repo: <strong>{stats.repo_id}</strong>
+                  </span>
+                  <span className="stat-chip">
+                    Files: <strong>{stats.files_scanned}</strong>
+                  </span>
+                  <span className="stat-chip">
+                    Symbols: <strong>{stats.symbols_extracted}</strong>
+                  </span>
+                  <span className="stat-chip">
+                    Call Edges: <strong>{stats.graph_edges}</strong>
+                  </span>
+                  <span className="stat-chip">
+                    Vectors: <strong>{stats.vectors_upserted}</strong>
+                  </span>
+                </div>
+                <div className="lang-tags">
+                  {Object.entries(stats.symbols_by_language).map(([lang, count]) => (
+                    <span key={lang} className="lang-badge">
+                      {lang} · {count}
+                    </span>
                   ))}
                 </div>
               </div>
             )}
-          </div>
+          </section>
 
-          <div className="card">
-            <div className="card-header">
-              <h2>
-                Upstream Blast Radius{" "}
-                <span className="pill-accent">
-                  {result.impact.nodes.length} nodes · {result.impact.edges.length} edges
-                </span>
-              </h2>
-              <div className="mini-toggle">
-                <button
-                  type="button"
-                  className={graphView === "diagram" ? "active" : ""}
-                  onClick={() => setGraphView("diagram")}
-                >
-                  Graph
-                </button>
-                <button
-                  type="button"
-                  className={graphView === "list" ? "active" : ""}
-                  onClick={() => setGraphView("list")}
-                >
-                  List
-                </button>
-              </div>
+          {/* Query / Diff Controls */}
+          <section className="card">
+            <div className="mode-tabs">
+              <button
+                type="button"
+                className={`tab-btn ${mode === "query" ? "active" : ""}`}
+                onClick={() => setMode("query")}
+              >
+                Architecture &amp; Impact Q&amp;A
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${mode === "diff" ? "active" : ""}`}
+                onClick={() => setMode("diff")}
+              >
+                PR Diff Blast Radius
+              </button>
             </div>
 
-            {graphView === "diagram" ? (
-              <BlastRadiusGraph
-                nodes={result.impact.nodes}
-                edges={result.impact.edges}
-                selectedNodeId={selectedNodeId}
-                onSelectNode={setSelectedNodeId}
-              />
-            ) : (
-              <div className="hop-list">
-                {result.impact.nodes.map((n) => {
-                  const st = getHopStyle(n.hop);
-                  return (
-                    <div
-                      key={n.id}
-                      className={`hop-row ${selectedNodeId === n.id ? "selected" : ""}`}
-                      onClick={() => setSelectedNodeId(selectedNodeId === n.id ? null : n.id)}
-                    >
-                      <div>
-                        <span
-                          className="hop-badge"
-                          style={{ background: st.badgeBg, color: st.badgeText }}
-                        >
-                          Hop {n.hop}
-                        </span>
-                        <code>{n.name}</code>{" "}
-                        <span className="muted">({n.language})</span>
-                        {n.is_react_component && <span className="react-tag">React</span>}
-                        <div className="citation-path">
-                          {n.file_path}:{n.start_line}-{n.end_line}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+            <form onSubmit={handleAnalyze} className="query-form">
+              {mode === "query" ? (
+                <>
+                  <textarea
+                    rows={2}
+                    className="textarea"
+                    value={question}
+                    onChange={(e) => setQuestion(e.target.value)}
+                    placeholder="Ask about a symbol, flow, or blast radius..."
+                    required
+                  />
+                  <div className="controls-row">
+                    <label className="control-item">
+                      <span>Language</span>
+                      <select
+                        className="select"
+                        value={language}
+                        onChange={(e) => setLanguage(e.target.value)}
+                      >
+                        {LANGUAGES.map((l) => (
+                          <option key={l || "all"} value={l}>
+                            {l || "All Languages"}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
 
-            {selectedNode && (
-              <div className="inspector-card">
-                <div className="inspector-title">Selected Symbol</div>
-                <div>
-                  <code>{selectedNode.name}</code> ({selectedNode.kind} · {selectedNode.language})
+                    <label className="control-item">
+                      <span>Max Hops</span>
+                      <input
+                        type="number"
+                        className="num-input"
+                        min={1}
+                        max={5}
+                        value={maxHops}
+                        onChange={(e) => setMaxHops(Number(e.target.value) || 2)}
+                      />
+                    </label>
+
+                    <label className="checkbox-label">
+                      <input
+                        type="checkbox"
+                        checked={reactOnly}
+                        onChange={(e) => setReactOnly(e.target.checked)}
+                      />
+                      <span>React components only</span>
+                    </label>
+
+                    <button type="submit" className="btn-primary ml-auto" disabled={loading}>
+                      {loading ? "Analyzing..." : "Run Impact Query"}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <textarea
+                    rows={7}
+                    className="textarea code-area"
+                    value={diffText}
+                    onChange={(e) => setDiffText(e.target.value)}
+                    placeholder="Paste unified git diff (diff --git ... @@ ... + / -)..."
+                    required
+                  />
+                  <div className="controls-row">
+                    <label className="control-item">
+                      <span>Max Hops</span>
+                      <input
+                        type="number"
+                        className="num-input"
+                        min={1}
+                        max={5}
+                        value={maxHops}
+                        onChange={(e) => setMaxHops(Number(e.target.value) || 3)}
+                      />
+                    </label>
+                    <button type="submit" className="btn-primary ml-auto" disabled={loading}>
+                      {loading ? "Analyzing Diff..." : "Analyze Diff Impact"}
+                    </button>
+                  </div>
+                </>
+              )}
+            </form>
+          </section>
+
+          {error && <div className="error-banner">{error}</div>}
+
+          {/* Main Workspace */}
+          {result && (
+            <div className="results-grid">
+              <div className="card">
+                <div className="card-header">
+                  <h2>Architectural Analysis</h2>
+                  <span className="pill-neutral">{result.citations.length} citations</span>
                 </div>
-                <div className="citation-path">
-                  {selectedNode.file_path}:{selectedNode.start_line}-{selectedNode.end_line}
+
+                <div className="markdown-body">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{result.answer}</ReactMarkdown>
                 </div>
+
+                {result.citations.length > 0 && (
+                  <div className="citations-box">
+                    <h3>Cited Symbols</h3>
+                    <div className="citation-list">
+                      {result.citations.map((c) => (
+                        <div key={`${c.ref}-${c.symbol_id}`} className="citation-item">
+                          <span className="ref-tag">[{c.ref}]</span>
+                          <div>
+                            <div className="citation-title">
+                              <code>{c.name}</code> <span className="muted">({c.language})</span>
+                            </div>
+                            <div className="citation-path">
+                              {c.file_path}:{c.start_line}-{c.end_line}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        </div>
+
+              <div className="card">
+                <div className="card-header">
+                  <h2>
+                    Upstream Blast Radius{" "}
+                    <span className="pill-accent">
+                      {result.impact.nodes.length} nodes · {result.impact.edges.length} edges
+                    </span>
+                  </h2>
+                  <div className="mini-toggle">
+                    <button
+                      type="button"
+                      className={graphView === "diagram" ? "active" : ""}
+                      onClick={() => setGraphView("diagram")}
+                    >
+                      Graph
+                    </button>
+                    <button
+                      type="button"
+                      className={graphView === "list" ? "active" : ""}
+                      onClick={() => setGraphView("list")}
+                    >
+                      List
+                    </button>
+                  </div>
+                </div>
+
+                {graphView === "diagram" ? (
+                  <BlastRadiusGraph
+                    nodes={result.impact.nodes}
+                    edges={result.impact.edges}
+                    selectedNodeId={selectedNodeId}
+                    onSelectNode={setSelectedNodeId}
+                  />
+                ) : (
+                  <div className="hop-list">
+                    {result.impact.nodes.map((n) => {
+                      const st = getHopStyle(n.hop);
+                      return (
+                        <div
+                          key={n.id}
+                          className={`hop-row ${selectedNodeId === n.id ? "selected" : ""}`}
+                          onClick={() => setSelectedNodeId(selectedNodeId === n.id ? null : n.id)}
+                        >
+                          <div>
+                            <span
+                              className="hop-badge"
+                              style={{ background: st.badgeBg, color: st.badgeText }}
+                            >
+                              Hop {n.hop}
+                            </span>
+                            <code>{n.name}</code>{" "}
+                            <span className="muted">({n.language})</span>
+                            {n.is_react_component && <span className="react-tag">React</span>}
+                            <div className="citation-path">
+                              {n.file_path}:{n.start_line}-{n.end_line}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {selectedNode && (
+                  <div className="inspector-card">
+                    <div className="inspector-title">Selected Symbol</div>
+                    <div>
+                      <code>{selectedNode.name}</code> ({selectedNode.kind} · {selectedNode.language})
+                    </div>
+                    <div className="citation-path">
+                      {selectedNode.file_path}:{selectedNode.start_line}-{selectedNode.end_line}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
