@@ -2,7 +2,6 @@ import React, { useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { DocumentAuditor } from "./components/DocumentAuditor";
-import { EvolutionSimulator } from "./components/EvolutionSimulator";
 import { SystemDesignSimulator } from "./components/SystemDesignSimulator";
 
 interface Citation {
@@ -317,8 +316,8 @@ function BlastRadiusGraph({
 
 export default function App() {
   const [activeProject, setActiveProject] = useState<"codebase" | "auditor" | "sysdesign">(
-  "sysdesign"
-);
+    "sysdesign"
+  );
 
   const [repoUrl, setRepoUrl] = useState("https://github.com/nevil1324/version_control_system");
   const [repoId, setRepoId] = useState("");
@@ -436,10 +435,10 @@ export default function App() {
         </button>
       </nav>
 
-     
-
       {activeProject === "auditor" ? (
         <DocumentAuditor apiBaseUrl={API_BASE} />
+      ) : activeProject === "sysdesign" ? (
+        <SystemDesignSimulator />
       ) : (
         <>
           <header className="top-header">
