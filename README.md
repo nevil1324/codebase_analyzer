@@ -25,6 +25,8 @@ curl -X POST http://localhost:7860/ingest \
     "repo_id": "click_test"
   }'
 
+
+
   Check the response: confirm symbols_extracted > 0, graph_edges > 0, and vectors_upserted > 0.
 
 
